@@ -8,7 +8,7 @@ import webbrowser
 import pyjokes
 import os
 
-# ----------- TEXT TO SPEECH -----------
+
 engine = pyttsx3.init()
 
 def speak(text):
@@ -24,7 +24,7 @@ q = queue.Queue()
 def callback(indata, frames, time, status):
     q.put(bytes(indata))
 
-# ----------- TAKE VOICE INPUT -----------
+#  TAKE VOICE INPUT 
 def take_command():
     recognizer = KaldiRecognizer(model, 16000)
 
@@ -42,7 +42,7 @@ def take_command():
                 print("You:", command)
                 return command
 
-# ----------- START -----------
+# START 
 speak("Hello, I am Jarvis")
 
 while True:
