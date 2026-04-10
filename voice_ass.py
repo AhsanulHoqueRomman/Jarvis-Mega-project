@@ -11,13 +11,18 @@ import time
 
 
 # CREATE SPEECH ENGINE
-engine = pyttsx3.init()             # pyttsx3 is used for text-to-speech (Jarvis speaks) #Create a speech engine and store it in engine
-
+engine = pyttsx3.init("sapi5")             # pyttsx3 is used for text-to-speech (Jarvis speaks) #Create a speech engine and store it in engine
+engine.setProperty('rate', 170)
 
 def speak(text):
-    print("Jarvis:", text)          # Show what jarvis saying on screen
-    engine.say(text)                # Tell engine to speak the given text
-    engine.runAndWait()             # Start speaking and Wait until speech is finished
+    try:
+        print("Jarvis:", text)          # Show what jarvis saying on screen
+        engine.say(text)                # Tell engine to speak the given text
+        engine.runAndWait()             # Start speaking and Wait until speech is finished
+        engine.stop()
+        time.sleep(0.3) 
+    except Exception as e:
+        print("Speech error:", e)
 
 
 # LOAD VOSK SPEECH MODEL
@@ -58,8 +63,10 @@ def take_command():
                 result = json.loads(recognizer.Result())
                 # Convert JSON string → Python dictionary
 
+
                 command = result.get("text", "").lower().strip()
                 # Extract spoken text safely
+
 
                 if command:
                     print("You:", command)
@@ -67,9 +74,9 @@ def take_command():
                 # Return only if command is not empty
 
 
-# =========================
+
 # COMMAND FUNCTIONS
-# =========================
+
 
 def tell_time():
     now = datetime.datetime.now().strftime("%I:%M %p")
@@ -97,7 +104,8 @@ def tell_weather():
 
 
 def tell_joke():
-    speak(pyjokes.get_joke())
+    joke = pyjokes.get_joke()
+    speak(joke)
 
 
 # COMMAND MAP (KEYWORDS → FUNCTIONS)
