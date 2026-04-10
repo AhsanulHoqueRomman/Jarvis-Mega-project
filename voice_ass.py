@@ -42,35 +42,33 @@ def take_command():
 
     recognizer = KaldiRecognizer(model, 16000)         # Recognizer converts speech into text, Here model is previusly loaded and 16000 is sample rate or audio quality.
 
-    with sd.RawInputStream(             #RawInputStream is class that captures microphone audio
+    stream = sd.RawInputStream(             #RawInputStream is class that captures microphone audio
         samplerate=16000,               #amplerate=16000 means audio quality , channels=1 means mono audio , callback=callback is for function to receive data
         blocksize=8000,         
         dtype='int16',
         channels=1,
         callback=callback
-    ):
+    )
         # Start microphone stream
+    stream.start()
+    print("Listening...")
 
-        print("Listening...")
+    while True:
+        data = q.get()
+        # Get audio data from queue
 
-        while True:
-            data = q.get()
-            # Get audio data from queue
-
-            if recognizer.AcceptWaveform(data):
-                # If speech is complete
-
-                result = json.loads(recognizer.Result())
-                # Convert JSON string → Python dictionary
+        if recognizer.AcceptWaveform(data):                    # If speech is complete
+            result = json.loads(recognizer.Result())           # Convert JSON string → Python dictionary
+            command = result.get("text", "").lower().strip()   # Extract spoken text safely
 
 
-                command = result.get("text", "").lower().strip()
-                # Extract spoken text safely
+            if command:
+                print("You:", command)
 
-
-                if command:
-                    print("You:", command)
-                    return command
+                stream.stop()
+                stream.close()
+                
+                return command
                 # Return only if command is not empty
 
 
